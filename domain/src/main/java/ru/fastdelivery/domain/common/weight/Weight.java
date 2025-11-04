@@ -4,52 +4,49 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 
-/**
- * Общий класс веса
- *
- * @param weightGrams вес в граммах
- */
-public record Weight(BigInteger weightGrams) implements Comparable<Weight> {
+public class Weight implements Comparable<Weight> {
+    private final BigInteger weightGrams;
 
-    public Weight {
-        if (isLessThanZero(weightGrams)) {
+    public Weight(BigInteger weightGrams) {
+        if (weightGrams.compareTo(BigInteger.ZERO) < 0) {
             throw new IllegalArgumentException("Weight cannot be below Zero!");
         }
+        this.weightGrams = weightGrams;
     }
 
-    private static boolean isLessThanZero(BigInteger price) {
-        return BigInteger.ZERO.compareTo(price) > 0;
+    public BigInteger getWeightGrams() {
+        return weightGrams;
+    }
+
+    public BigDecimal kilograms() {
+        return new BigDecimal(weightGrams).divide(BigDecimal.valueOf(1000), 2, RoundingMode.HALF_UP);
+    }
+
+    public Weight add(Weight other) {
+        return new Weight(this.weightGrams.add(other.weightGrams));
+    }
+
+    public boolean greaterThan(Weight other) {
+        return this.weightGrams.compareTo(other.weightGrams) > 0;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == null || !(obj instanceof Weight)) return false;
+        return weightGrams.equals(((Weight) obj).weightGrams);
+    }
+
+    @Override
+    public int hashCode() {
+        return weightGrams.hashCode();
+    }
+
+    @Override
+    public int compareTo(Weight o) {
+        return this.weightGrams.compareTo(o.weightGrams);
     }
 
     public static Weight zero() {
         return new Weight(BigInteger.ZERO);
-    }
-
-    public BigDecimal kilograms() {
-        return new BigDecimal(weightGrams)
-                .divide(BigDecimal.valueOf(1000), 100, RoundingMode.HALF_UP);
-    }
-
-    public Weight add(Weight additionalWeight) {
-        return new Weight(this.weightGrams.add(additionalWeight.weightGrams));
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Weight weight = (Weight) o;
-        return weightGrams.compareTo(weight.weightGrams) == 0;
-    }
-
-
-    @Override
-    public int compareTo(Weight w) {
-        return w.weightGrams().compareTo(weightGrams());
-    }
-
-    public boolean greaterThan(Weight w) {
-        return weightGrams().compareTo(w.weightGrams()) > 0;
     }
 }

@@ -3,32 +3,50 @@ package ru.fastdelivery.domain.common.price;
 import ru.fastdelivery.domain.common.currency.Currency;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
-/**
- * @param amount   значение цены
- * @param currency валюта цены
- */
-public record Price(
-        BigDecimal amount,
-        Currency currency) {
-    public Price {
-        if (isLessThanZero(amount)) {
+public class Price {
+    private final BigDecimal amount;
+    private final Currency currency;
+
+    public Price(BigDecimal amount, Currency currency) {
+        if (amount.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Price Amount cannot be below Zero!");
         }
+        this.amount = amount;
+        this.currency = currency;
     }
 
-    private static boolean isLessThanZero(BigDecimal price) {
-        return BigDecimal.ZERO.compareTo(price) > 0;
+    public BigDecimal getAmount() {
+        return amount;
     }
 
-    public Price multiply(BigDecimal amount) {
-        return new Price(this.amount.multiply(amount), this.currency);
+    public Currency getCurrency() {
+        return currency;
     }
 
-    public Price max(Price price) {
-        if (!currency.equals(price.currency)) {
+    public Price multiply(BigDecimal multiplier) {
+        BigDecimal result = amount.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
+        System.out.println("Умножение цены: " + amount + " * " + multiplier + " = " + result);
+        return new Price(result, currency);
+    }
+
+    public Price max(Price other) {
+        System.out.println("=== СРАВНЕНИЕ ЦЕН В MAX() ===");
+        System.out.println("Цена 1: " + this.amount + " " + this.currency.getCode());
+        System.out.println("Цена 2: " + other.amount + " " + other.currency.getCode());
+
+        if (!currency.equals(other.currency)) {
+            System.out.println("ОШИБКА: Валюты не совпадают!");
             throw new IllegalArgumentException("Cannot compare Prices in difference Currency!");
         }
-        return new Price(this.amount.max(price.amount), this.currency);
+
+        BigDecimal maxAmount = amount.max(other.amount);
+        System.out.println("Максимальная цена: " + maxAmount);
+
+        Price result = new Price(maxAmount, currency);
+        System.out.println("=== КОНЕЦ СРАВНЕНИЯ ===");
+
+        return result;
     }
 }
